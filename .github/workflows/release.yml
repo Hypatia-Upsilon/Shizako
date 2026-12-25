@@ -27,7 +27,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: '' # 避免去安装已被 Google 移除的 legacy tools 包
+          packages: ''
 
       - name: Install Android SDK 36 & NDK 29
         run: |
@@ -37,10 +37,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # CI 环境没有预先生成过 debug.keystore，手动生成标准的 Android Debug 签名文件
+      - name: Generate default Android debug keystore
+        run: |
+          mkdir -p ~/.config/.android
+          if [ ! -f ~/.config/.android/debug.keystore ]; then
+            keytool -genkeypair -noprompt \
+              -keystore ~/.config/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # 不创建 signing.properties，signing.gradle 会自动回退为 Debug 签名
       - name: Build Manager Release APK
         run: ./gradlew :manager:assembleRelease --no-daemon
 
