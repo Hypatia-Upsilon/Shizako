@@ -15,12 +15,12 @@ name: badges
 # 不会反复触发 app.yml 的构建（但仍会触发 GitHub Pages 重新部署，属正常开销）。
 
 on:
-  schedule:
+#  schedule:
     # 每小时一次（错开整点，减少排队）；数字没变就不会产生提交
-    - cron: '17 * * * *'
+#    - cron: '17 * * * *'
   workflow_dispatch:
-  release:
-    types: [published]
+#  release:
+#    types: [published]
 
 permissions:
   contents: write
